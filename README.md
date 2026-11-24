@@ -41,10 +41,10 @@ Install **the same `r-base-core` version** from `bookworm-cran40`. Install the
 runtime packages in `/runtime-debs.txt`, at that version or newer within
 bookworm. Then copy the library.
 
-CRAN's Debian signing key (`95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7`) expired
-on 2026-11-15 while `bookworm-cran40` is still signed with it, and apt refuses
-a signature by an expired key, so a plain `bookworm-cran40` apt source no
-longer works. [`cran-apt-repo.sh`](cran-apt-repo.sh), which this image's own
+CRAN's previous Debian signing key expired on 2026-11-15 while
+`bookworm-cran40` was still signed with it, and apt refuses a signature by an
+expired key. Since 2026-11-20 the repository is signed with CRAN's new key,
+`BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4`, which this build pins. [`cran-apt-repo.sh`](cran-apt-repo.sh), which this image's own
 build uses, verifies `InRelease` with `gpgv` (accepting only a signature made
 before the key expired), checks `Packages` and every CRAN `.deb` against the
 verified hashes, and serves them from a local apt repository. Its header
@@ -63,7 +63,7 @@ COPY cran-apt-repo.sh /tmp/cran-apt-repo.sh
 RUN set -- r-base-core="${R_VERSION}" \
       $(grep -v '^r-base-core ' /tmp/runtime-debs.txt | cut -d' ' -f1) \
  && bash /tmp/cran-apt-repo.sh fetch /etc/apt/keyrings/cran.gpg \
-      95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7 /tmp/cran-apt "$@" \
+      BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4 /tmp/cran-apt "$@" \
  && apt-get install -y --no-install-recommends "$@" \
  && rm -rf /tmp/cran-apt /etc/apt/sources.list.d/cran-local.list \
       /var/lib/apt/lists/* /tmp/runtime-debs.txt /tmp/cran-apt-repo.sh

@@ -28,8 +28,9 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # responses legitimately change when signatures are added while the
 # fingerprint does not. That proves integrity of the key we expect, not origin.
 #
-# apt never reads the CRAN repository itself: CRAN's signing key expired on
-# 2026-11-15 while bookworm-cran40 is still signed with it, and apt treats a
+# apt never reads the CRAN repository itself: CRAN's previous signing key
+# expired on 2026-11-15 while bookworm-cran40 was still signed with it (CRAN
+# moved to the new primary key pinned below on 2026-11-20), and apt treats a
 # signature by an expired key as no signature. cran-apt-repo.sh verifies
 # InRelease with gpgv, accepting a signature made before the key expired and
 # nothing else, checks Packages and every CRAN .deb against the verified
@@ -55,12 +56,12 @@ RUN --mount=type=bind,source=cran-apt-repo.sh,target=/tmp/cran-apt-repo.sh \
     apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
     gnupg_home="$(mktemp -d)"; \
     curl --retry 3 -fsSL \
-      'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' \
+      'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xBA4EE5DE858FFFA7CFD8563908FC7B745769E9E4' \
       -o "${gnupg_home}/cran.asc"; \
     cran_fpr="$(GNUPGHOME="$gnupg_home" gpg --show-keys --with-colons "${gnupg_home}/cran.asc" \
       | awk -F: '$1 == "pub" { p = 1; next } $1 == "sub" { p = 0 } p && $1 == "fpr" { print $10 }')"; \
-    [ "$cran_fpr" = 95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7 ] \
-      || { echo "the CRAN repository key must have exactly the primary fingerprint 95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7 (got: '${cran_fpr}')" >&2; exit 1; }; \
+    [ "$cran_fpr" = BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4 ] \
+      || { echo "the CRAN repository key must have exactly the primary fingerprint BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4 (got: '${cran_fpr}')" >&2; exit 1; }; \
     install -m 0755 -d /etc/apt/keyrings; \
     GNUPGHOME="$gnupg_home" gpg --dearmor -o /etc/apt/keyrings/cran.gpg "${gnupg_home}/cran.asc"; \
     chmod 0644 /etc/apt/keyrings/cran.gpg; \
@@ -94,7 +95,7 @@ RUN --mount=type=bind,source=cran-apt-repo.sh,target=/tmp/cran-apt-repo.sh \
       libzmq3-dev \
       zlib1g-dev; \
     bash /tmp/cran-apt-repo.sh fetch /etc/apt/keyrings/cran.gpg \
-      95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7 /tmp/cran-apt "$@"; \
+      BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4 /tmp/cran-apt "$@"; \
     apt-get install -y --no-install-recommends "$@"; \
     rm -rf /tmp/cran-apt /etc/apt/sources.list.d/cran-local.list /var/lib/apt/lists/*
 

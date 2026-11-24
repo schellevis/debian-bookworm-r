@@ -2,9 +2,16 @@
 # Install R from CRAN's bookworm-cran40 repository through a verified local
 # apt repository, so apt never reads CRAN's signature itself.
 #
-# Why: CRAN's Debian signing key (primary 95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7,
-# signing subkey B8F25A8A73EACF41) expired on 2026-11-15, while the repository
-# is still signed with it. apt treats a signature by an expired key as no
+# Why: CRAN's previous Debian signing key (primary
+# 95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7, signing subkey B8F25A8A73EACF41)
+# expired on 2026-11-15 while the repository was still signed with it.
+# On 2026-11-20 CRAN re-signed it with a new primary key,
+# BA4EE5DE858FFFA7CFD8563908FC7B745769E9E4 (created 2026-11-18, signing subkey
+# 0E75B7BDD6FED4D6, valid until 2031), which its Debian page now names. That
+# key is not cross-signed by the old one; the callers pin it by fingerprint
+# alone, the same trust class as before. With a valid key the rule below is
+# simply apt's own, and the local repository keeps the image's run-time
+# installs off CRAN regardless. apt treats a signature by an expired key as no
 # signature at all ("EXPKEYSIG ... is not signed") and has no option to accept
 # one, so `apt-get update` fails for every source once CRAN's is configured.
 # The signature itself is intact: InRelease was signed on 2026-03-12, while
