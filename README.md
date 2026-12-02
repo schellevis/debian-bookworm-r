@@ -86,8 +86,9 @@ the `.so` files.
 
 ## Build cadence
 
-- **Weekly**, Tuesday 02:47 UTC. The snapshot is the Monday before the most
-  recent Tuesday, which is yesterday on the scheduled run.
+- **Weekly**, Monday 22:17 UTC. The snapshot is the Monday before the most
+  recent Tuesday, which on the scheduled run is the Monday a week earlier: a
+  snapshot that has long been published, so the run never waits on Posit.
 - **On every push to `main`.**
 - **On demand** via `workflow_dispatch`.
 

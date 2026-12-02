@@ -1,14 +1,15 @@
 name: Build library
 
 # Weekly, on a push to main, or by hand. The schedule is off the hour (GitHub
-# may delay or drop top-of-hour schedules) and on Tuesday, so the snapshot rule
-# below always resolves to yesterday's Monday. 02:47 UTC rather than earlier:
-# a dated Posit snapshot appears some hours into the following day, and the
-# time it is reliably there has not been measured yet; a 404 fails the run
-# (no fallback) and a later dispatch is the retry.
+# may delay or drop top-of-hour schedules) and on Monday evening, so a new
+# image is published well before Tuesday morning. On a Monday the snapshot
+# rule below resolves to the Monday a week earlier, a snapshot Posit published
+# days ago, so the run cannot hit the 404 that the old Tuesday 02:47 schedule
+# risked when the dated snapshot of the day before was not there yet. The
+# price is a week: the library carries last week's Monday, not yesterday's.
 on:
   schedule:
-    - cron: "47 2 * * 2"
+    - cron: "17 22 * * 1"
   push:
     branches: [main]
   workflow_dispatch:
@@ -61,8 +62,9 @@ jobs:
           fi
 
           # The Monday before the most recent Tuesday, strictly before today:
-          # stable from Tuesday to the following Monday, and on the Tuesday
-          # schedule it is yesterday. %u is 1 for Monday, which gives 7 days.
+          # stable from Tuesday to the following Monday. %u is 1 for Monday,
+          # which gives 7 days, so on the Monday-evening schedule it is the
+          # Monday a week earlier.
           # No fallback to an older Monday: a missing snapshot fails the run,
           # and the failure issue plus a later dispatch are the retry.
           snapshot="$(date -u -d "$(( ($(date -u +%u) + 5) % 7 + 1 )) days ago" +%F)"
